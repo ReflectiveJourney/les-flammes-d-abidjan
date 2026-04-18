@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Flammes d'Abidjan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#D4A843;--gold-light:#F0D68A;--dark:#1A0A0A;--dark-card:#2A1515;--red:#8B2020;--red-glow:#C0392B;--cream:#F5E6D0;--cream-soft:#E8D5BC;--text:#F0E6D8;--text-dim:#B8A898}
+body{font-family:'Lora',Georgia,serif;background:var(--dark);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+#title-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;background:radial-gradient(ellipse at 50% 30%,rgba(212,168,67,.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(139,32,32,.2) 0%,transparent 50%),linear-gradient(180deg,#0D0505 0%,#1A0A0A 40%,#2A1010 100%);position:relative;overflow:hidden}
+#title-screen::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(2px 2px at 20% 30%,var(--gold-light),transparent),radial-gradient(2px 2px at 40% 70%,var(--gold),transparent),radial-gradient(1px 1px at 60% 20%,var(--cream),transparent);animation:sparkle 8s ease-in-out infinite alternate;opacity:.4}
+@keyframes sparkle{0%{transform:translateY(0);opacity:.3}100%{transform:translateY(-20px);opacity:.6}}
+.title-flame{font-size:clamp(1rem,3vw,1.5rem);color:var(--gold);letter-spacing:.5em;text-transform:uppercase;margin-bottom:1rem;z-index:1;position:relative}
+.title-main{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,8vw,5rem);font-weight:700;color:var(--cream);line-height:1.1;margin-bottom:.5rem;z-index:1;position:relative;text-shadow:0 0 40px rgba(212,168,67,.3)}
+.title-main em{color:var(--gold);font-style:italic}
+.title-sub{font-family:'Lora',serif;font-size:clamp(1rem,2.5vw,1.3rem);color:var(--text-dim);font-style:italic;margin-bottom:3rem;max-width:500px;line-height:1.6;z-index:1;position:relative}
+.title-divider{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1.5rem auto}
+
+.btn-play{position:relative;z-index:1;font-family:'Playfair Display',serif;font-size:1.2rem;padding:1rem 3rem;background:linear-gradient(135deg,var(--gold) 0%,#B8922E 100%);color:var(--dark);border:none;border-radius:50px;cursor:pointer;letter-spacing:.15em;text-transform:uppercase;font-weight:700;transition:all .4s ease;box-shadow:0 4px 25px rgba(212,168,67,.3)}
+.btn-play:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 8px 40px rgba(212,168,67,.5)}
+.btn-play:active{transform:translateY(0) scale(.98)}
+.title-credit{position:absolute;bottom:2rem;font-family:'Inter',sans-serif;font-size:.75rem;color:var(--text-dim);opacity:.5;z-index:1}
+
+#game-container{display:none;min-height:100vh;background:var(--dark)}
+.game-header{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 1.5rem;background:linear-gradient(180deg,rgba(26,10,10,.95) 0%,rgba(26,10,10,.7) 80%,transparent 100%);display:flex;align-items:center;justify-content:space-between}
+.header-act{font-family:'Inter',sans-serif;font-size:.7rem;color:var(--gold);letter-spacing:.3em;text-transform:uppercase}
+.header-title{font-family:'Playfair Display',serif;font-size:1rem;color:var(--cream)}
+
+.scene-container{padding:6rem 1.5rem 2rem;max-width:700px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.scene-banner{text-align:center;margin-bottom:2.5rem;padding:2rem 0;border-bottom:1px solid rgba(212,168,67,.2)}
+.scene-act-label{font-family:'Inter',sans-serif;font-size:.7rem;color:var(--gold);letter-spacing:.4em;text-transform:uppercase;margin-bottom:.75rem}
+.scene-title{font-family:'Playfair Display',serif;font-size:clamp(1.5rem,5vw,2.2rem);color:var(--cream);font-weight:700;margin-bottom:1rem}
+.scene-location{font-family:'Lora',serif;font-style:italic;color:var(--text-dim);font-size:.95rem;line-height:1.6}
+
+.text-block{margin-bottom:1.8rem;opacity:0;transform:translateY(15px);animation:fadeInUp .6s ease forwards}
+@keyframes fadeInUp{to{opacity:1;transform:translateY(0)}}
+
+.narration{font-family:'Lora',serif;font-size:1.05rem;line-height:1.85;color:var(--text)}
+.narration em{color:var(--cream);font-style:italic}
+.narration strong{color:var(--gold-light);font-weight:600}
+
+.dialogue-block{margin:1.5rem 0;padding-left:1.2rem;border-left:3px solid var(--gold)}
+.dialogue-block.antagonist{border-left-color:var(--red-glow)}
+.dialogue-block.heroine{border-left-color:var(--cream)}
+.speaker{font-family:'Inter',sans-serif;font-size:.75rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.4rem;color:var(--gold)}
+.dialogue-block.antagonist .speaker{color:var(--red-glow)}
+.dialogue-block.heroine .speaker{color:var(--cream-soft)}
+.dialogue-text{font-family:'Lora',serif;font-style:italic;font-size:1.05rem;line-height:1.7;color:var(--cream)}
+
+.action{font-family:'Lora',serif;font-style:italic;color:var(--text-dim);font-size:.95rem;margin:1rem 0;padding-left:1rem}
+.silence{text-align:center;padding:2rem 0;color:var(--text-dim);font-style:italic;font-size:.9rem;letter-spacing:.3em}
+
+.choices-container{margin-top:auto;padding:2rem 0 3rem}
+.choices-label{font-family:'Inter',sans-serif;font-size:.7rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);text-align:center;margin-bottom:1.5rem}
+.choice-btn{display:block;width:100%;padding:1.2rem 1.5rem;margin-bottom:1rem;background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.25);border-radius:12px;color:var(--cream);font-family:'Lora',serif;font-size:1rem;line-height:1.5;text-align:left;cursor:pointer;transition:all .3s ease;position:relative;overflow:hidden}
+.choice-btn::before{content:'';position:absolute;left:0;top:0;height:100%;width:3px;background:var(--gold);transform:scaleY(0);transition:transform .3s ease}
+.choice-btn:hover{background:rgba(212,168,67,.12);border-color:var(--gold);transform:translateX(4px)}
+.choice-btn:hover::before{transform:scaleY(1)}
+.choice-letter{font-family:'Playfair Display',serif;font-weight:700;color:var(--gold);margin-right:.8rem;font-size:1.1rem}
+.choice-consequence{display:block;font-size:.85rem;color:var(--text-dim);font-style:italic;margin-top:.4rem}
+
+.continue-btn{display:block;margin:2rem auto;padding:.8rem 2.5rem;background:transparent;border:1px solid rgba(212,168,67,.4);border-radius:50px;color:var(--gold);font-family:'Lora',serif;font-size:.95rem;cursor:pointer;transition:all .3s ease;letter-spacing:.1em}
+.continue-btn:hover{background:rgba(212,168,67,.1);border-color:var(--gold)}
+
+.scene-transition{position:fixed;inset:0;background:var(--dark);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.scene-transition.active{opacity:1;pointer-events:all}
+.transition-text{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--gold);text-align:center;opacity:0;animation:fadeInOut 2s ease .3s forwards}
+@keyframes fadeInOut{0%{opacity:0;transform:translateY(10px)}30%{opacity:1;transform:translateY(0)}70%{opacity:1}100%{opacity:0}}
+
+.notification{position:fixed;top:4.5rem;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(212,168,67,.15);border:1px solid rgba(212,168,67,.3);border-radius:10px;padding:.8rem 1.5rem;font-family:'Inter',sans-serif;font-size:.8rem;color:var(--gold-light);opacity:0;transition:all .4s ease;z-index:150;pointer-events:none;max-width:90%;text-align:center}
+.notification.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.act-intro{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;background:radial-gradient(ellipse at 50% 50%,rgba(139,32,32,.15) 0%,transparent 70%),var(--dark)}
+.act-intro .act-number{font-family:'Inter',sans-serif;font-size:.75rem;letter-spacing:.5em;color:var(--gold);text-transform:uppercase;margin-bottom:1.5rem}
+.act-intro .act-name{font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,3.5rem);color:var(--cream);font-weight:700;margin-bottom:1rem}
+.act-intro .act-epigraph{font-family:'Lora',serif;font-style:italic;color:var(--text-dim);max-width:400px;line-height:1.6;margin-bottom:3rem}
+
+@media(max-width:600px){.scene-container{padding:5rem 1.2rem 2rem}.narration,.dialogue-text{font-size:1rem}}
+
+/* ENDING STYLES */
+.ending-badge{display:inline-block;padding:.4rem 1.2rem;border-radius:50px;font-family:'Inter',sans-serif;font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;margin-bottom:1.5rem}
+.ending-badge.love{background:rgba(212,168,67,.2);color:var(--gold)}
+.ending-badge.truth{background:rgba(139,32,32,.2);color:var(--red-glow)}
+.ending-badge.freedom{background:rgba(245,230,208,.15);color:var(--cream)}
+</style>
+</head>
+<body>
+
+<div id="title-screen">
+  <div class="title-flame">Une histoire interactive</div>
+  <div class="title-divider"></div>
+  <h1 class="title-main">Les Flammes<br>d'<em>Abidjan</em></h1>
+  <div class="title-divider"></div>
+  <p class="title-sub">Elle a herite d'un empire. Mais l'empire cachait un secret que sa mere a emporte dans la tombe.</p>
+  <button class="btn-play" onclick="startGame()">Commencer</button>
+  <div class="title-credit">Un visual novel interactif</div>
+</div>
+
+<div class="scene-transition" id="transition"><div class="transition-text" id="transition-text"></div></div>
+<div class="notification" id="notification"></div>
+
+<div id="game-container">
+  <div class="game-header">
+    <span class="header-act" id="header-act">ACTE 1</span>
+    <span class="header-title">Les Flammes d'Abidjan</span>
+  </div>
+  <div id="scene-content"></div>
+</div>
+
+<script>
+const state = { currentScene: 0, choices: [], flags: {} };
+
+const S = [
+
+// ============================================================
+// 0 — ACTE 1 INTRO
+// ============================================================
+{
+  type:'act-intro', act:1, actTitle:'Le Retour',
+  epigraph:'On ne revient jamais vraiment chez soi. On revient dans l\'idee qu\'on s\'en faisait.',
+  next:1
+},
+
+// 1 — SCENE 1.1
+{
+  type:'scene', act:'ACTE 1', title:'La Derniere Robe Noire',
+  location:'Cimetiere de Williamsville. Une chaleur lourde. Les fleurs de frangipanier embaument l\'air comme si la nature tentait de couvrir l\'odeur de la terre fraichement retournee.',
+  blocks:[
+    {t:'n', x:'Tu te tiens droite. Tu as toujours su te tenir droite \u2014 ta mere t\'a appris ca avant meme de t\'apprendre a lire. Mais aujourd\'hui, chaque muscle de ton corps tremble sous ta robe noire, et tu serres les machoires si fort que tu sens le gout du sang sur ta langue.'},
+    {t:'n', x:'<strong>Mathilde Djane</strong> est sous terre.'},
+    {t:'n', x:'Ta mere. Ton pilier. Ton mur porteur.'},
+    {t:'n', x:'Autour de toi, tout Abidjan est venu. Les ministres, les promoteurs, les femmes en bazin brode qui murmurent des condoleances comme on recite un role appris. Tu ne retiens aucun visage.'},
+    {t:'n', x:'Sauf <em>un</em>.'},
+    {t:'n', x:'Au dernier rang, un homme en costume sombre te regarde. Il ne pleure pas. Il ne prie pas. Il te <em>fixe</em>, comme s\'il cherchait quelque chose dans tes traits. Quand vos yeux se croisent, il detourne le regard \u2014 trop vite.'},
+    {t:'d', s:'ADJOUA', c:'', x:'Aline... le notaire veut te voir apres la ceremonie. Il dit que c\'est urgent.'},
+    {t:'a', x:'Tu ne reponds pas. Tes yeux cherchent encore l\'homme au dernier rang.'},
+    {t:'n', x:'Il a disparu.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'a', x:'Le pasteur prononce les derniers mots. La terre tombe sur le cercueil. Chaque bruit sourd resonne dans ta poitrine comme un coup.'},
+    {t:'n', x:'C\'est fini. Et pourtant, dans ton ventre, quelque chose te dit que <em>tout commence</em>.'},
+  ],
+  next:2
+},
+
+// 2 — SCENE 1.2
+{
+  type:'scene', act:'ACTE 1', title:'L\'Heritage et l\'Ombre',
+  location:'Bureau du notaire Maitre Bamba, Plateau, Abidjan. Climatisation trop forte, murs couverts de diplomes, lumiere blanche sans ame.',
+  blocks:[
+    {t:'n', x:'Tu t\'assois face au notaire. Tes mains sont encore moites. Maitre Bamba te regarde par-dessus ses lunettes avec un air que tu ne sais pas dechiffrer \u2014 de la pitie ? De la prudence ?'},
+    {t:'d', s:'MAITRE BAMBA', c:'', x:'Mademoiselle Djane, votre mere possedait 67% des parts de Djane Immobilier. Trois residences. Deux terrains a Cocody. Un compte dont je vous donnerai les details en prive.'},
+    {t:'a', x:'Il marque une pause, tourne une page.'},
+    {t:'d', s:'MAITRE BAMBA', c:'', x:'Elle vous laisse tout. Mais il y a... <em>une clause</em>.'},
+    {t:'d', s:'MAITRE BAMBA', c:'', x:'Votre mere a ajoute un codicille trois semaines avant sa mort. Elle exige que l\'architecte en charge du projet Ivoire Residence \u2014 un certain <strong>Raphael Mensah</strong> \u2014 reste sur le chantier. Quoi qu\'il arrive.'},
+    {t:'n', x:'Trois semaines avant sa mort. Ta mere, qui controlait tout, a pris le temps de proteger un architecte que tu ne connais meme pas.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'MAITRE BAMBA', c:'', x:'Il y a autre chose. Un homme \u2014 <strong>Serge Koffi Ouattara</strong> \u2014 conteste une partie de l\'heritage. Il pretend avoir un accord verbal avec votre mere pour 30% des parts.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Un accord verbal ? Ma mere ne faisait rien sans contrat. Qui est cet homme ?'},
+    {t:'d', s:'MAITRE BAMBA', c:'', x:'Quelqu\'un qui connaissait <em>tres bien</em> votre mere, mademoiselle. Tres... tres bien.'},
+    {t:'n', x:'Le mot reste en suspension. Tu entends ce qu\'il ne dit pas.'},
+  ],
+  next:3
+},
+
+// 3 — SCENE 1.3
+{
+  type:'scene', act:'ACTE 1', title:'Le Plan de l\'Architecte',
+  location:'Chantier d\'Ivoire Residence, Cocody. Un immeuble de dix etages en construction, squelette de beton et d\'acier sous le soleil de fin d\'apres-midi.',
+  blocks:[
+    {t:'n', x:'Tu es venue sans prevenir. Tu voulais voir ce chantier que ta mere a protege jusque dans son testament.'},
+    {t:'n', x:'Et c\'est la que tu le vois.'},
+    {t:'n', x:'<strong>Raphael Mensah.</strong> Debout devant une table couverte de plans, chemise retroussee aux coudes, un crayon derriere l\'oreille. Il parle a un ouvrier en dioula, ses mains dessinent des formes dans l\'air \u2014 il ne construit pas, il <em>raconte</em> un batiment.'},
+    {t:'n', x:'Quand il te remarque, il s\'arrete net. Quelque chose traverse son regard. De la surprise ? Non. De la <em>reconnaissance</em>.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Vous etes Aline.'},
+    {t:'n', x:'Ce n\'est pas une question.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Et vous etes l\'homme que ma mere a juge plus important a proteger que de me dire au revoir.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Votre mere etait une femme remarquable. Ce projet... comptait beaucoup pour elle. Plus que vous ne l\'imaginez.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Alors expliquez-moi. Pourquoi ce chantier ? Pourquoi <em>vous</em> ?'},
+    {t:'a', x:'Son regard glisse vers les plans. Tu apercois une annotation a l\'encre rouge. L\'ecriture de ta mere. Tu reconnais ses a pointus, ses t barres haut.'},
+    {t:'a', x:'Tu t\'approches. Raphael pose sa main sur le plan \u2014 pas violemment, mais fermement.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Pas maintenant. Pas ici.'},
+    {t:'n', x:'Ses yeux sont dans les tiens. Il ne ment pas \u2014 il a <em>peur</em>. Pas pour lui. Pour toi.'},
+  ],
+  choices:[
+    {letter:'A', text:'Tu insistes', dialogue:'Retirez votre main de ce plan. Ma mere est morte et je n\'ai plus la patience des secrets.', consequence:'Tu arraches le voile maintenant \u2014 au risque de braquer le seul homme qui a des reponses.', next:4},
+    {letter:'B', text:'Tu recules, pour mieux observer', dialogue:'D\'accord. Pas maintenant. Mais vous et moi, on va se revoir, Monsieur Mensah.', consequence:'Tu joues la patience \u2014 mais tes yeux ont deja photographie chaque detail de ce plan.', next:5}
+  ]
+},
+
+// 4 — CHOIX A (insiste)
+{
+  type:'scene', act:'ACTE 1', title:'Ce Que Cachent les Plans',
+  location:'Le meme chantier. Le soleil a encore baisse. L\'air sent le ciment et la poussiere chaude.',
+  blocks:[
+    {t:'a', x:'Ta main se pose sur celle de Raphael. Pas doucement \u2014 avec l\'autorite d\'une femme qui a enterre sa mere ce matin.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Retirez votre main.'},
+    {t:'a', x:'Quelque chose se brise dans sa resistance. Lentement, il retire sa main.'},
+    {t:'n', x:'Tu baisses les yeux vers le plan. Et la, dans le coin inferieur droit, sous l\'ecriture de ta mere :'},
+    {t:'n', x:'<strong>Sous-sol niveau -2 : archives personnelles. Acces restreint. R.M. uniquement.</strong>'},
+    {t:'n', x:'Des archives personnelles. Cachees dans les fondations d\'un immeuble. Ta mere construisait un coffre-fort \u2014 pas un batiment.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Votre mere m\'a contacte il y a six mois. Elle avait peur, Aline. Une femme comme elle... qui n\'avait peur de <em>rien</em>... avait peur de <em>quelqu\'un</em>.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Venez me voir demain soir. 20h. Mon atelier, a Bingerville. Seule.'},
+    {t:'a', x:'Il te tend une carte. Ses doigts frolent les tiens. Ce n\'est rien \u2014 et c\'est tout.'},
+    {t:'n', x:'Ta mere a laisse une bombe a retardement dans les fondations de cet immeuble. Et quelqu\'un voulait l\'empecher de la finir.'},
+  ],
+  notif:'\u26a1 Raphael a vu ta determination. Il te fait confiance plus vite.',
+  next:6, flag:'insisted'
+},
+
+// 5 — CHOIX B (recule)
+{
+  type:'scene', act:'ACTE 1', title:'La Patience du Feu',
+  location:'Le meme chantier. Le soleil disparait derriere les grues. Les premiers moustiques dansent dans l\'air tiede.',
+  blocks:[
+    {t:'n', x:'Tu retires ta main. Lentement. Tu lui offres un sourire qui ne monte pas jusqu\'aux yeux.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'D\'accord, Monsieur Mensah. Pas maintenant. Mais vous et moi, on va se revoir. Et cette fois, vous parlerez.'},
+    {t:'a', x:'Tu fais demi-tour. Chaque pas est mesure. Tu ne te retournes pas.'},
+    {t:'n', x:'Mais tu n\'es pas partie les mains vides. Tes yeux ont balaye chaque centimetre de ce plan. Tu as vu deux mots, soulignes trois fois :'},
+    {t:'n', x:'<strong>Sous-sol -2</strong>'},
+    {t:'n', x:'Un sous-sol secret. Ta mere ne construisait pas des appartements \u2014 elle construisait une <em>cachette</em>.'},
+    {t:'a', x:'Ton telephone vibre. Un numero inconnu.'},
+    {t:'d', s:'RAPHAEL (SMS)', c:'', x:'Vous avez les yeux de votre mere. Elle aussi voyait tout. Mon atelier, Bingerville, demain 20h. Venez seule.'},
+    {t:'n', x:'Il savait que tu avais vu. Il t\'a laissee regarder. C\'etait un test. Et tu viens de le reussir.'},
+  ],
+  notif:'\ud83d\udd0d Ta patience a impressionne Raphael. Il te respecte.',
+  next:6, flag:'patient'
+},
+
+// 6 — SCENE FINALE ACTE 1
+{
+  type:'scene', act:'ACTE 1', title:'L\'Homme du Dernier Rang',
+  location:'Ta residence, Cocody Riviera. La nuit est tombee. Abidjan brille au loin comme un incendie tranquille.',
+  blocks:[
+    {t:'n', x:'Tu n\'arrives pas a dormir. La robe noire est encore sur le fauteuil. Le testament, la clause, Raphael, ce sous-sol mysterieux \u2014 tout tourne dans ta tete.'},
+    {t:'a', x:'Tu ouvres le portefeuille de ta table de nuit. La photo est toujours la. Un homme jeune, beau, le regard fier. Au dos, l\'ecriture de ta mere : I.K. \u2014 1995. Rien d\'autre.'},
+    {t:'n', x:'I.K. Deux initiales. Vingt-huit ans de silence.'},
+    {t:'a', x:'Ton telephone sonne. Un numero fixe. Tu hesites, puis tu decroches.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Mademoiselle Djane ? Pardonnez-moi de vous appeler si tard. Je suis Serge Koffi Ouattara. J\'etais un... ami proche de votre mere.'},
+    {t:'n', x:'Sa voix est grave, chaude, maitrisee. Une voix habituee au pouvoir.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'J\'aimais votre mere, Aline. Et je souhaite vous rencontrer \u2014 pour vous remettre quelque chose qu\'elle m\'avait confie. Pour vous.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Le restaurant Le Bushman, Riviera, demain 19h. Aucune obligation. Juste... une conversation entre deux personnes qui aimaient la meme femme.'},
+    {t:'a', x:'Il raccroche avant que tu puisses repondre.'},
+    {t:'n', x:'Demain soir, tu as deux rendez-vous. Serge a 19h. Raphael a 20h. Impossible d\'honorer les deux.'},
+  ],
+  choices:[
+    {letter:'A', text:'Aller voir Serge au restaurant (19h)', dialogue:'Tu veux regarder l\'ennemi dans les yeux.', consequence:'L\'antagoniste entre dans ta vie. Mais tu rates Raphael.', next:7},
+    {letter:'B', text:'Aller voir Raphael a son atelier (20h)', dialogue:'Raphael a les reponses sur le sous-sol et la peur de ta mere.', consequence:'Tu avances sur le mystere. Mais Serge n\'est pas du genre qu\'on fait attendre.', next:8},
+    {letter:'C', text:'Envoyer Adjoua voir Serge pendant que tu vas chez Raphael', dialogue:'Pourquoi choisir quand on peut jouer sur les deux tableaux ?', consequence:'Strategie risquee \u2014 si Serge decouvre la ruse, tu te fais un ennemi puissant.', next:9}
+  ]
+},
+
+// ============================================================
+// ACTE 2 — LES OMBRES APPARAISSENT
+// ============================================================
+
+// 7 — CHOIX A : Serge
+{
+  type:'scene', act:'ACTE 2', title:'Le Diner du Loup',
+  location:'Restaurant Le Bushman, Riviera 3. Lumieres tamisees, nappes blanches, odeur de braise et d\'attieke. Un jazz ivoirien coule des enceintes.',
+  blocks:[
+    {t:'n', x:'Serge Koffi Ouattara se leve quand tu arrives. Il est plus grand que tu ne l\'imaginais. Son costume tombe impeccablement, sa montre en or attrape la lumiere des bougies.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Aline. Vous ressemblez tellement a Mathilde que j\'en ai le souffle coupe.'},
+    {t:'a', x:'Il tire ta chaise. Le geste est naturel, presque tendre. Tu t\'assois en gardant le dos droit.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Vous avez dit avoir quelque chose pour moi. Je suis la pour ca, pas pour les compliments.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Directe. Comme elle.'},
+    {t:'a', x:'Il pose une enveloppe kraft sur la table. Epaisse. Ton nom ecrit dessus \u2014 l\'ecriture de ta mere.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Elle m\'a donne ca trois jours avant l\'accident. Elle m\'a dit : si quelque chose m\'arrive, donne ca a Aline. Pas au notaire. Pas a la police. A <em>Aline</em>.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Tes doigts tremblent en prenant l\'enveloppe. Tu l\'ouvres. A l\'interieur : une cle ancienne, un acte de naissance \u2014 le tien \u2014 et une lettre pliee en quatre.'},
+    {t:'n', x:'Sur l\'acte de naissance, la case <em>Pere</em> n\'est pas vide comme tu l\'as toujours cru. Un nom y figure, barre au stylo noir, mais encore lisible si on regarde de pres :'},
+    {t:'n', x:'<strong>Ibrahim Kouyate.</strong>'},
+    {t:'n', x:'I.K.'},
+    {t:'n', x:'Ton coeur s\'arrete.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Je vois que ce nom vous dit quelque chose.'},
+  ],
+  notif:'\ud83d\udce8 Tu as l\'enveloppe de ta mere. Le nom de ton pere est revele : Ibrahim Kouyate.',
+  next:10, flag:'met_serge'
+},
+
+// 8 — CHOIX B : Raphael
+{
+  type:'scene', act:'ACTE 2', title:'L\'Atelier de Bingerville',
+  location:'Atelier de Raphael, Bingerville. Une ancienne maison coloniale reconvertie. Maquettes, plans, odeur de bois et de cafe. La nuit est douce.',
+  blocks:[
+    {t:'n', x:'Raphael t\'ouvre la porte pieds nus, chemise ouverte sur un tee-shirt blanc. L\'atelier est un chaos organise \u2014 maquettes partout, murs couverts de croquis.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Vous etes venue.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Vous m\'avez dit de venir seule. Me voila.'},
+    {t:'a', x:'Il te conduit vers une table ou un plan est deplie. Celui du sous-sol -2.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Votre mere voulait cacher quelque chose dans ces fondations. Des documents. Elle m\'a dit que si quelqu\'un les trouvait avant que l\'immeuble soit fini, sa fille serait en danger.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'En danger de quoi ?'},
+    {t:'d', s:'RAPHAEL', c:'', x:'De decouvrir qui est son pere.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Le mot <em>pere</em> tombe dans le silence de l\'atelier comme une pierre dans un puits. Tu entends l\'echo longtemps.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Il s\'appelle Ibrahim Kouyate. Votre mere l\'a aime. Et elle l\'a fui. Parce qu\'Ibrahim Kouyate... est l\'ancien associe de Serge Koffi Ouattara. Celui que Serge a fait disparaitre il y a vingt ans.'},
+    {t:'n', x:'La piece tangue autour de toi.'},
+    {t:'n', x:'Ton pere n\'est pas un inconnu. Ton pere est un <em>fantome</em>.'},
+  ],
+  notif:'\ud83d\udd73\ufe0f Raphael t\'a revele l\'identite de ton pere : Ibrahim Kouyate, disparu il y a 20 ans.',
+  next:10, flag:'met_raphael'
+},
+
+// 9 — CHOIX C : Adjoua + les deux
+{
+  type:'scene', act:'ACTE 2', title:'Le Double Jeu',
+  location:'Deux lieux, une meme nuit. Le Bushman pour Adjoua. L\'atelier de Bingerville pour toi.',
+  blocks:[
+    {t:'n', x:'Tu as envoye Adjoua au Bushman avec une consigne simple : ecoute tout, ne dis rien, filme discretement l\'enveloppe s\'il en sort une.'},
+    {t:'n', x:'Pendant ce temps, tu es a Bingerville. L\'atelier de Raphael sent le bois et le cafe. Il t\'explique tout : le sous-sol -2, les documents caches, la peur de ta mere.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Votre pere s\'appelle Ibrahim Kouyate. L\'ancien associe de Serge. Celui que Serge a fait disparaitre il y a vingt ans.'},
+    {t:'n', x:'Ton telephone vibre. Un message d\'Adjoua : <em>Il m\'a donne une enveloppe pour toi. Y\'a une cle et un acte de naissance. Aline... y\'a un nom de pere dessus.</em>'},
+    {t:'n', x:'Puis un deuxieme message : <em>Il a compris que c\'etait pas toi. Il est furieux. Il a dit : "Dites a Aline qu\'on ne joue pas avec Serge Koffi Ouattara."</em>'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Tu as les deux informations. Mais tu t\'es aussi fait un ennemi.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Vous avez envoye quelqu\'un voir Serge pendant que vous veniez ici ?'},
+    {t:'a', x:'Il te regarde avec un melange d\'admiration et d\'inquietude.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Votre mere faisait exactement la meme chose. C\'est comme ca qu\'elle a fini par avoir des ennemis partout.'},
+  ],
+  notif:'\u26a0\ufe0f Tu sais tout, mais Serge sait que tu l\'as manipule. Danger.',
+  next:10, flag:'double_game'
+},
+
+// 10 — CONVERGENCE ACTE 2 : La confrontation Serge
+{
+  type:'act-intro', act:2, actTitle:'Les Ombres Apparaissent',
+  epigraph:'Ce ne sont pas les secrets qui tuent. C\'est le moment ou ils remontent a la surface.',
+  next:11
+},
+
+// 11 — SCENE 2.2 : Ibrahim
+{
+  type:'scene', act:'ACTE 2', title:'Le Fantome d\'Ibrahim',
+  location:'Ta chambre, 3h du matin. L\'insomnie a le gout du cafe froid. La lettre de ta mere est ouverte devant toi.',
+  blocks:[
+    {t:'n', x:'Tu as lu la lettre six fois. Les mots de ta mere dansent devant tes yeux fatigues :'},
+    {t:'n', x:'<em>Aline, mon coeur. Si tu lis cette lettre, c\'est que je ne suis plus la pour te proteger. Ton pere s\'appelait Ibrahim Kouyate. Je l\'ai aime comme on aime une seule fois. Il etait brillant, genereux, dangereux. Il a voulu defier les hommes puissants de cette ville. Et ces hommes l\'ont fait taire.</em>'},
+    {t:'n', x:'<em>La cle ouvre un coffre a la BIAO, agence du Plateau. Numero 1995 \u2014 l\'annee de ta naissance. Dans ce coffre, tu trouveras tout. La verite sur ton pere. La verite sur Serge. Et la verite sur moi.</em>'},
+    {t:'n', x:'<em>Pardonne-moi de t\'avoir menti. Chaque jour de silence etait un jour de plus ou tu etais en securite. Je t\'aime. Maman.</em>'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Tu pleures. Pour la premiere fois depuis l\'enterrement, tu pleures vraiment. Pas les larmes dignes de la fille Djane. Les larmes d\'une enfant qui decouvre que sa mere lui a menti toute sa vie \u2014 par amour.'},
+    {t:'n', x:'La cle est froide dans ta paume. Le coffre 1995 t\'attend.'},
+  ],
+  next:12
+},
+
+// 12 — SCENE 2.3 : Le coffre
+{
+  type:'scene', act:'ACTE 2', title:'Coffre 1995',
+  location:'Banque BIAO, agence du Plateau. Sous-sol, zone des coffres prives. Neons blancs, silence aseptise.',
+  blocks:[
+    {t:'n', x:'L\'employee te conduit sans un mot. Le coffre 1995 est petit, discret. La cle tourne avec un clic net.'},
+    {t:'n', x:'A l\'interieur : un dossier epais en papier kraft. Des photos. Des actes notaries. Et une enregistrement sur une vieille cle USB.'},
+    {t:'n', x:'Les photos montrent ta mere, jeune, radieuse, au bras d\'un homme que tu reconnais immediatement \u2014 l\'homme de la photo dans ton portefeuille. Ibrahim. Ton pere. Beau, les yeux rieurs, une cicatrice au sourcil gauche.'},
+    {t:'n', x:'Et sur une autre photo, a cote d\'Ibrahim... <strong>Serge Koffi Ouattara</strong>. Jeune, souriant. Les deux hommes se tiennent par l\'epaule comme des freres.'},
+    {t:'n', x:'Les actes notaries revelent la verite : Ibrahim et Serge ont fonde Djane Immobilier <em>ensemble</em>. L\'entreprise de ta mere n\'a jamais ete que celle de ta mere. Elle l\'a construite sur les cendres d\'un partenariat que Serge a detruit.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Et la cle USB ? Tu la branches dans ton telephone avec un adaptateur. Un fichier audio. La voix de ta mere, enregistree. Tremblante.'},
+    {t:'n', x:'<em>Serge a decouvert qu\'Ibrahim avait des preuves contre lui \u2014 des contrats illegaux avec le ministere. Ibrahim voulait denoncer. Serge a... fait ce qu\'il fallait pour le faire taire. Je ne sais pas s\'il est mort. Je ne sais pas ou il est. Mais je sais que Serge ne reculera devant rien.</em>'},
+    {t:'n', x:'Tu refermes le coffre. Tes mains ne tremblent plus. Quelque chose a change en toi. La peur a laisse place a autre chose \u2014 une colere froide, precise, heritee d\'un pere que tu n\'as jamais connu.'},
+  ],
+  choices:[
+    {letter:'A', text:'Appeler Raphael', dialogue:'Il faut que tu voies ca. Mon atelier, maintenant.', consequence:'Tu choisis de faire confiance a Raphael avec ces preuves explosives.', next:13},
+    {letter:'B', text:'Affronter Serge directement', dialogue:'Tu appelles Serge. Ta voix est calme comme un lac avant la tempete.', consequence:'Dangereux. Mais tu veux voir son visage quand il comprendra que tu sais.', next:14}
+  ]
+},
+
+// 13 — Choix A : Raphael
+{
+  type:'scene', act:'ACTE 2', title:'Alliance Fragile',
+  location:'Atelier de Raphael, Bingerville. La pluie commence a tomber \u2014 les premieres gouttes de la saison.',
+  blocks:[
+    {t:'n', x:'Raphael ecoute l\'enregistrement sans bouger. Quand il leve les yeux, son visage est ferme.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Votre mere m\'avait prevenu que ce jour viendrait. Elle m\'avait dit : quand Aline saura, elle voudra se battre. Et c\'est la qu\'elle sera en danger.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Je ne vais pas me cacher.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Je ne vous demande pas de vous cacher. Je vous demande de ne pas y aller seule.'},
+    {t:'a', x:'Il prend ta main. C\'est la premiere fois qu\'il te touche volontairement. Sa paume est chaude, calleuse, sure.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Je connaissais votre pere, Aline. C\'est lui qui m\'a forme quand j\'etais stagiaire a vingt ans. Ibrahim Kouyate etait le meilleur homme que j\'aie jamais connu. Et il m\'a fait promettre... de veiller sur sa fille si quelque chose lui arrivait.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Le monde bascule. Raphael n\'est pas un hasard. Il n\'est pas la par accident. Il est la promesse d\'un pere a un jeune homme, il y a des annees.'},
+    {t:'n', x:'Tu retires ta main. Pas par rejet \u2014 par vertige.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Vous me protegez depuis le debut. Par devoir envers un homme mort.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Par devoir au debut. Plus maintenant.'},
+    {t:'n', x:'La pluie frappe les vitres. Vous vous regardez et le silence dit tout ce que les mots ne peuvent pas.'},
+  ],
+  notif:'\u2764\ufe0f Raphael t\'a revele son lien avec ton pere. Son engagement envers toi depasse le devoir.',
+  next:15
+},
+
+// 14 — Choix B : Confronter Serge
+{
+  type:'scene', act:'ACTE 2', title:'Face au Loup',
+  location:'Bureau de Serge, tour Ouattara Holdings, Plateau. 30eme etage. Vue panoramique sur la lagune Ebrie.',
+  blocks:[
+    {t:'n', x:'Tu te presentes a l\'accueil sans rendez-vous. La secretaire hesite. Tu poses l\'acte de naissance sur le comptoir. Cinq minutes plus tard, tu es dans son bureau.'},
+    {t:'n', x:'Serge est assis derriere un bureau massif. La ville entiere s\'etend derriere lui comme si elle lui appartenait.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Aline. Je ne m\'attendais pas a vous voir si tot.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Ibrahim Kouyate.'},
+    {t:'a', x:'Son visage ne bouge pas. Mais tu vois sa machoire se crisper. Une fraction de seconde.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Ou avez-vous entendu ce nom ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Sur mon acte de naissance. Dans la case pere.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Le silence dure une eternite. Puis Serge fait quelque chose d\'inattendu. Il ferme les yeux. Et quand il les rouvre, ils sont <em>humides</em>.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Ibrahim etait mon frere. Pas par le sang. Par le coeur. Et je l\'ai perdu. Pas comme vous le croyez, Aline. Pas comme votre mere vous l\'a raconte.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Ibrahim n\'est pas mort. Il est <em>parti</em>. Il a choisi de disparaitre. Et c\'est votre mere... c\'est Mathilde qui lui a dit de le faire.'},
+    {t:'n', x:'Le sol se derobe sous tes pieds. Tout ce que tu croyais savoir vient de se fissurer.'},
+  ],
+  notif:'\ud83d\udca5 Serge pretend qu\'Ibrahim est vivant et que ta mere l\'a fait disparaitre. Qui dit vrai ?',
+  next:15
+},
+
+// ============================================================
+// ACTE 3 — LA NUIT DE TOUTES LES VERITES
+// ============================================================
+
+// 15 — ACT 3 INTRO
+{
+  type:'act-intro', act:3, actTitle:'La Nuit de Toutes les Verites',
+  epigraph:'C\'est dans le noir qu\'on voit le mieux la lumiere des gens.',
+  next:16
+},
+
+// 16 — SCENE 3.1 : La nuit avec Raphael
+{
+  type:'scene', act:'ACTE 3', title:'Deux Ames, une Terrasse',
+  location:'Terrasse de l\'atelier de Raphael. Nuit etoilee au-dessus de Bingerville. La lagune murmure en contrebas. Deux verres de vin de palme entre vous.',
+  blocks:[
+    {t:'n', x:'Il est minuit passe. Tu es revenue a l\'atelier parce que tu n\'avais nulle part ailleurs ou aller avec le poids de ce que tu sais. Raphael n\'a pas pose de questions. Il t\'a ouvert la porte et servi un verre.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Serge dit qu\'Ibrahim est vivant. Que ma mere l\'a fait partir.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Et tu le crois ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Je ne sais plus qui croire. Ma mere m\'a menti toute ma vie. Pourquoi Serge serait-il different ?'},
+    {t:'a', x:'Raphael se penche en avant. La lumiere des etoiles dessine les contours de son visage.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Moi aussi on m\'a menti, Aline. Mon pere me disait qu\'il travaillait dans le commerce. Il dealait de la drogue a Adjame. J\'ai appris la verite a seize ans, le jour ou la police l\'a embarque devant mon ecole.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'RAPHAEL', c:'', x:'C\'est Ibrahim qui m\'a sorti de la. Il m\'a inscrit dans une ecole d\'architecture. Il a paye chaque annee. Il m\'a dit : construis des choses, Raphael. Construis au lieu de detruire. C\'est le seul homme qui ait cru en moi.'},
+    {t:'n', x:'Sa voix se brise sur le dernier mot. Et dans cette fissure, tu vois enfin l\'homme derriere l\'armure. Pas un protecteur designe. Un homme blesse qui a choisi de se battre pour ceux qu\'il aime.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Pourquoi tu ne m\'as pas dit tout ca des le debut ?'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Parce que j\'avais peur que tu me regardes comme tu regardes Serge. Comme un homme avec un agenda cache.'},
+    {t:'n', x:'Tu poses ton verre. Tu te leves. Tu t\'approches de lui.'},
+    {t:'n', x:'La nuit est immense et silencieuse et <em>chargee</em> de tout ce qui n\'a pas encore ete dit.'},
+  ],
+  choices:[
+    {letter:'A', text:'Tu l\'embrasses', dialogue:'Tu ne dis rien. Tu poses tes levres sur les siennes. Doucement. Puis moins doucement.', consequence:'Le mur entre vous tombe. Mais les murs protegeaient aussi.', next:17},
+    {letter:'B', text:'Tu restes proche, sans franchir la ligne', dialogue:'Tu poses ta tete sur son epaule. C\'est tout. C\'est assez.', consequence:'L\'intimite sans le risque. Mais le desir inassouvi peut devenir une douleur.', next:17}
+  ]
+},
+
+// 17 — SCENE 3.2 : Le coup de Serge
+{
+  type:'scene', act:'ACTE 3', title:'Le Coup du Roi',
+  location:'Le lendemain matin. Ton telephone n\'arrete pas de sonner. Les notifications explosent.',
+  blocks:[
+    {t:'n', x:'Tu te reveilles dans l\'atelier. Seule \u2014 Raphael a dormi dans l\'autre piece. Un gentleman, meme dans le chaos.'},
+    {t:'a', x:'Tu regardes ton telephone. 47 appels manques. Des messages d\'Adjoua, du notaire, de numeros inconnus.'},
+    {t:'n', x:'Tu ouvres le premier lien qu\'Adjoua t\'a envoye. Un article du journal <em>Fraternite Matin</em> :'},
+    {t:'n', x:'<strong>SCANDALE DJANE IMMOBILIER : Serge Koffi Ouattara revele des preuves d\'un heritage conteste. La fille de Mathilde Djane accusee de gestion frauduleuse.</strong>'},
+    {t:'n', x:'Ton sang se glace. Serge n\'a pas attendu. Pendant que tu cherchais la verite, lui construisait un piege mediatique.'},
+    {t:'d', s:'ADJOUA (SMS)', c:'', x:'Aline il est passe a la tele ce matin. Il pleurait. Il a dit qu\'il voulait juste honorer la memoire de Mathilde. Les gens le croient. Appelle-moi.'},
+    {t:'a', x:'Raphael entre dans la piece, le visage grave.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'J\'ai vu les infos. Serge a joue son coup.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Il veut l\'entreprise.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Non. Il veut le chantier. Le sous-sol -2. Ce qui est cache la-dedans peut le detruire \u2014 et il le sait.'},
+    {t:'n', x:'La course contre la montre vient de commencer.'},
+  ],
+  next:18
+},
+
+// 18 — SCENE 3.3 : Le choix impossible
+{
+  type:'scene', act:'ACTE 3', title:'Le Choix Impossible',
+  location:'Siege de Djane Immobilier, Plateau. Salle de reunion. La pluie martele les vitres comme une menace.',
+  blocks:[
+    {t:'n', x:'Le conseil d\'administration est reuni. Les visages sont fermes. Le scandale mediatique a seme le doute chez les investisseurs.'},
+    {t:'d', s:'MAITRE BAMBA', c:'', x:'Mademoiselle Djane, M. Ouattara propose un arrangement : il retire sa plainte publique si vous lui cedez la direction du projet Ivoire Residence. Le chantier uniquement.'},
+    {t:'n', x:'Le chantier. Le sous-sol -2. Les documents de ta mere. Exactement ce qu\'il veut.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Et si je refuse ?'},
+    {t:'d', s:'MAITRE BAMBA', c:'', x:'Il ira au tribunal. Le proces pourrait durer des annees. Et pendant ce temps, le chantier sera gele.'},
+    {t:'n', x:'Si le chantier est gele, le sous-sol ne sera jamais fini. Les preuves contre Serge resteront inaccessibles. Il le sait. C\'est pour ca qu\'il joue cette carte.'},
+    {t:'a', x:'Ton telephone vibre sous la table. Un message de Raphael : <em>Ne cede pas le chantier. J\'ai un plan. Fais-moi confiance.</em>'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Faire confiance. A un homme que tu connais depuis quelques jours. Contre un empire bati sur trente ans de mensonges.'},
+  ],
+  choices:[
+    {letter:'A', text:'Refuser le deal et faire confiance a Raphael', dialogue:'Dites a M. Ouattara que les Djane ne negocient pas sous la menace.', consequence:'Audacieux. Le proces sera long. Mais les preuves du sous-sol pourraient tout changer.', next:19},
+    {letter:'B', text:'Accepter le deal pour gagner du temps', dialogue:'Acceptez. Mais je veux un acces supervise au chantier pendant la transition.', consequence:'Tu cedes du terrain mais tu gardes un pied dans la porte.', next:20}
+  ]
+},
+
+// 19 — Refus
+{
+  type:'scene', act:'ACTE 3', title:'La Ligne de Feu',
+  location:'Couloir de Djane Immobilier. La reunion vient de se terminer. Tes talons claquent sur le marbre.',
+  blocks:[
+    {t:'n', x:'Tu as refuse. Les visages du conseil etaient partages entre l\'admiration et la terreur. Maitre Bamba a secoue la tete.'},
+    {t:'a', x:'Ton telephone sonne. Serge.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Aline, Aline... Vous avez le courage de votre mere. Mais elle aussi pensait pouvoir me resister. Et regardez ou elle est maintenant.'},
+    {t:'n', x:'La menace est a peine voilee. Ton sang bout mais ta voix reste de glace.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Ma mere est morte en se battant. Je prefere ca a vivre a genoux.'},
+    {t:'a', x:'Tu raccroches. Tes mains tremblent \u2014 pas de peur, de rage.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'J\'ai contacte un ami au bureau du cadastre. On peut obtenir un permis de construire accelere pour le sous-sol. Quarante-huit heures.'},
+    {t:'n', x:'Quarante-huit heures. C\'est tout ce qui separe la verite du silence.'},
+  ],
+  notif:'\ud83d\udd25 Tu as defie Serge. La guerre est declaree. 48h pour finir le sous-sol.',
+  next:21
+},
+
+// 20 — Accepte
+{
+  type:'scene', act:'ACTE 3', title:'Le Piege Dore',
+  location:'Le meme couloir. Ta signature est encore fraiche sur l\'accord.',
+  blocks:[
+    {t:'n', x:'Tu as signe. Adjoua te regarde avec des yeux ou tu lis de la deception qu\'elle essaie de cacher.'},
+    {t:'d', s:'ADJOUA', c:'', x:'Tu es sure de toi ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'On ne gagne pas une guerre en une bataille, Adjoua.'},
+    {t:'n', x:'L\'accord te donne un acces supervise au chantier pendant trente jours. Trente jours pour descendre au sous-sol -2 et recuperer les preuves avant que Serge ne prenne le controle total.'},
+    {t:'a', x:'Un message de Raphael : <em>J\'ai vu l\'accord. Tu es plus strategique que je ne pensais. 30 jours c\'est assez. On commence ce soir.</em>'},
+    {t:'n', x:'Ce soir. Pendant que Serge sabrera le champagne, toi et Raphael descendrez dans les entrailles de l\'immeuble.'},
+    {t:'n', x:'Le piege dore fonctionne dans les deux sens. Reste a savoir qui sera pris dedans.'},
+  ],
+  notif:'\ud83c\udfaf Tu as cede le chantier, mais garde un acces de 30 jours. La course est lancee.',
+  next:21
+},
+
+// ============================================================
+// ACTE 4 — LA REVELATION
+// ============================================================
+
+// 21 — ACT 4 INTRO
+{
+  type:'act-intro', act:4, actTitle:'La Revelation',
+  epigraph:'La verite ne libere pas toujours. Parfois, elle enchaine autrement.',
+  next:22
+},
+
+// 22 — SCENE 4.1 : Tantine Yvonne
+{
+  type:'scene', act:'ACTE 4', title:'La Femme en Blanc',
+  location:'Grand-Bassam. Une maison coloniale face a l\'ocean. Les vagues grondent comme un avertissement. Tantine Yvonne t\'attend sur la veranda, toute de blanc vetue.',
+  blocks:[
+    {t:'n', x:'C\'est Raphael qui t\'a conduite ici. <em>Il y a quelqu\'un que tu dois voir avant d\'ouvrir ce sous-sol</em>, il a dit. <em>Quelqu\'un qui sait tout depuis le debut.</em>'},
+    {t:'n', x:'Tantine Yvonne. Ancienne associee de ta mere. Soixante-cinq ans, petite, seche, des yeux qui ne laissent rien passer. Elle te regarde approcher comme on regarde un orage arriver.'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'Alors c\'est toi, Aline. Tu as les yeux d\'Ibrahim et la machoire de Mathilde. Dieu a le sens de l\'humour.'},
+    {t:'a', x:'Elle ne te propose pas de t\'asseoir. Elle te tend un verre d\'eau. Tu le prends.'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'Je suppose que tu veux savoir la verite. Toute la verite.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Je veux savoir pourquoi ma mere est morte.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'Ta mere n\'est pas morte dans un accident, petite. Ta mere a ete <em>tuee</em>. Et je sais par qui. Parce que c\'est moi qu\'on a payee pour regarder ailleurs.'},
+    {t:'n', x:'Les vagues s\'ecrasent sur la plage. Le monde s\'arrete.'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'Assieds-toi. Ca va etre long.'},
+  ],
+  next:23
+},
+
+// 23 — SCENE 4.2 : La verite complete
+{
+  type:'scene', act:'ACTE 4', title:'Le Fil Rouge',
+  location:'Meme veranda. Le soleil descend sur l\'ocean. L\'heure doree rend tout plus beau et plus cruel a la fois.',
+  blocks:[
+    {t:'n', x:'Tantine Yvonne parle pendant une heure. Et chaque mot reconstruit le puzzle de ta vie.'},
+    {t:'n', x:'Ibrahim et Serge ont fonde une societe ensemble dans les annees 90. Serge a decouvert un reseau de corruption au ministere de l\'Urbanisme et a voulu en profiter. Ibrahim a refuse. Il voulait denoncer.'},
+    {t:'n', x:'Serge a menace Ibrahim. Ta mere, enceinte de toi, a convaincu Ibrahim de partir \u2014 de disparaitre pour sauver sa vie et celle de son enfant a naitre.'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'Ibrahim est parti au Ghana. Il est vivant, Aline. Ou du moins, il l\'etait il y a cinq ans, la derniere fois que ta mere a eu de ses nouvelles.'},
+    {t:'n', x:'Ton pere est <em>vivant</em>.'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'Ta mere a repris la societe. Elle a efface Ibrahim des registres pour le proteger. Elle a bati Djane Immobilier pour <em>toi</em>. Pour que tu aies un heritage propre. Mais Serge n\'a jamais accepte de perdre le controle.'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'Quand Mathilde a commence a construire le sous-sol -2 pour y cacher les preuves originales contre Serge... il a compris. Et il l\'a fait <em>taire</em>.'},
+    {t:'a', x:'Yvonne baisse les yeux.'},
+    {t:'d', s:'TANTINE YVONNE', c:'', x:'On m\'a payee pour saboter le frein de sa voiture. Je l\'ai fait parce que Serge menacait mon fils. Je vis avec ca chaque jour.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Le silence est assourdissant. Devant toi se tient la femme qui a tue ta mere. Et elle pleure.'},
+  ],
+  choices:[
+    {letter:'A', text:'Exploser de rage', dialogue:'Tu te leves. Ta main tremble. Tu veux frapper, crier, detruire quelque chose.', consequence:'La colere te consume. Mais Yvonne est ta seule temoin contre Serge.', next:24},
+    {letter:'B', text:'Contenir ta douleur et poser LA question', dialogue:'Mon pere. Ou est-il exactement ?', consequence:'Tu ravales ta douleur pour avancer. Le prix emotionnel sera paye plus tard.', next:24}
+  ]
+},
+
+// 24 — SCENE 4.3 : Trahison de Raphael ?
+{
+  type:'scene', act:'ACTE 4', title:'Le Masque Tombe',
+  location:'Route du retour, entre Grand-Bassam et Abidjan. La nuit tombe. Raphael conduit en silence.',
+  blocks:[
+    {t:'n', x:'Tu n\'as pas parle depuis une heure. Raphael respecte ton silence. La route defile, les phares eclairent les palmiers comme des fantomes.'},
+    {t:'a', x:'Ton telephone vibre. Un message de Serge :'},
+    {t:'n', x:'<em>Ton cher architecte ne t\'a pas tout dit, Aline. Demande-lui combien je le paie depuis six mois. Demande-lui qui m\'envoie des rapports sur l\'avancement du sous-sol. Demande-lui pourquoi il savait exactement quand ta mere serait sur cette route.</em>'},
+    {t:'n', x:'Ton sang se glace.'},
+    {t:'a', x:'Tu regardes Raphael. Ses mains sur le volant. Ses mains calleuses, sures, qui t\'ont tenu cette nuit sur la terrasse.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Arrete la voiture.'},
+    {t:'a', x:'Raphael se gare sur le bas-cote. Les criquets chantent. Le moteur tourne au ralenti.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Serge dit que tu travailles pour lui. Que tu le renseignes sur le sous-sol. Que tu savais quand ma mere serait sur cette route.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Aline...'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Dis-moi que c\'est faux.'},
+    {t:'n', x:'Le silence dure cinq secondes. Dix. Trop long.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'C\'est... partiellement vrai. Serge m\'a paye. Au debut. Avant que je sache ce qu\'il avait fait. Quand j\'ai compris, j\'ai arrete. Je suis alle voir ta mere. C\'est elle qui m\'a demande de rester \u2014 de faire croire a Serge que je travaillais encore pour lui. J\'etais son agent double, Aline. Pas son traitre.'},
+    {t:'n', x:'Tu le regardes. Chaque fibre de ton etre cherche le mensonge dans ses yeux. Et tu ne le trouves pas. Mais est-ce parce qu\'il dit vrai... ou parce que tu <em>veux</em> qu\'il dise vrai ?'},
+  ],
+  choices:[
+    {letter:'A', text:'Lui faire confiance', dialogue:'Prouve-le. Montre-moi quelque chose. N\'importe quoi.', consequence:'Si tu te trompes, tu perds tout. Si tu as raison, vous pouvez encore gagner ensemble.', next:25},
+    {letter:'B', text:'Sortir de la voiture et partir seule', dialogue:'Ne me suis pas. J\'ai besoin de reflechir. Seule.', consequence:'Tu ne fais plus confiance a personne. Tu es seule, mais libre.', next:26},
+    {letter:'C', text:'Le tester avec un piege', dialogue:'D\'accord. Alors appelle Serge maintenant. Devant moi. Dis-lui que le sous-sol sera ouvert demain. On verra bien s\'il debarque.', consequence:'Si Raphael est sincere, le piege fonctionnera. Sinon, tu le sauras.', next:27}
+  ]
+},
+
+// ============================================================
+// ACTE 5 — LE DENOUEMENT
+// ============================================================
+
+// 25 — FIN AMOUR (confiance)
+{
+  type:'act-intro', act:5, actTitle:'Le Denouement',
+  epigraph:'L\'amour n\'est pas l\'absence de doute. C\'est le choix de rester malgre le doute.',
+  next:28
+},
+
+// 26 — FIN VERITE (seule, affronter Serge)
+{
+  type:'act-intro', act:5, actTitle:'Le Denouement',
+  epigraph:'La verite est un incendie. Elle detruit tout, mais ce qui reste est indestructible.',
+  next:31
+},
+
+// 27 — FIN LIBERTE (piege)
+{
+  type:'act-intro', act:5, actTitle:'Le Denouement',
+  epigraph:'La liberte n\'est pas un cadeau. C\'est un territoire qu\'on arrache a la peur.',
+  next:34
+},
+
+// ===== FIN AMOUR =====
+// 28
+{
+  type:'scene', act:'ACTE 5', title:'Le Sous-sol des Secrets',
+  location:'Chantier Ivoire Residence. Sous-sol -2. Beton brut, neons de chantier, odeur de terre humide. 3h du matin.',
+  blocks:[
+    {t:'n', x:'Raphael t\'a montre les messages echanges avec ta mere. Des mois de conversations ou Mathilde lui donnait des instructions : comment construire le coffre, ou placer les documents, quand se mefier de Serge.'},
+    {t:'n', x:'Tu l\'as cru. Pas parce que les preuves etaient irrefutables \u2014 mais parce que dans ses yeux, tu as vu la meme blessure que dans les tiens.'},
+    {t:'n', x:'Ensemble, vous etes descendus dans le sous-sol -2. Raphael ouvre le coffre mural qu\'il a lui-meme construit. A l\'interieur : un dossier complet. Contrats illegaux signes par Serge. Preuves de corruption. Temoignages. Et une adresse au Ghana.'},
+    {t:'n', x:'L\'adresse de ton pere.'},
+    {t:'a', x:'Tu serres le dossier contre ta poitrine. Raphael est derriere toi. Sa main sur ton epaule.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Qu\'est-ce que tu veux faire ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Donner ce dossier a la presse. Puis aller au Ghana.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Et Serge ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'La justice s\'occupera de lui. Moi, j\'ai un pere a retrouver.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Tu veux que je vienne avec toi ?'},
+    {t:'n', x:'Tu te retournes. Dans la lumiere crue du neon, son visage est beau de cette beaute qui n\'a rien a voir avec les traits \u2014 celle de l\'homme qui est reste quand tout le monde partait.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Oui. Viens avec moi.'},
+  ],
+  next:29
+},
+
+// 29
+{
+  type:'scene', act:'ACTE 5', title:'Accra',
+  location:'Accra, Ghana. Un quartier tranquille de Labone. Maison modeste avec un jardin de bougainvilliers.',
+  blocks:[
+    {t:'n', x:'Trois semaines plus tard. Le dossier est entre les mains d\'un journaliste de <em>Jeune Afrique</em>. Serge est en garde a vue. Le scandale fait la une.'},
+    {t:'n', x:'Mais tu n\'es pas a Abidjan pour voir ca. Tu es a Accra. Devant une porte en bois peint.'},
+    {t:'a', x:'Raphael est a cote de toi. Il ne dit rien. Il attend.'},
+    {t:'n', x:'Tu frappes.'},
+    {t:'n', x:'La porte s\'ouvre. Un homme de soixante ans. Mince, le regard fier, une cicatrice au sourcil gauche. Exactement comme sur la photo.'},
+    {t:'n', x:'Ibrahim Kouyate te regarde. Et ses yeux se remplissent de larmes.'},
+    {t:'d', s:'IBRAHIM', c:'', x:'Aline ?'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Tu ne trouves pas les mots. Vingt-huit ans de silence entre vous. Vingt-huit ans de questions sans reponses. Et maintenant il est la, devant toi, reel, vivant, tremblant.'},
+    {t:'n', x:'Tu avances d\'un pas. Puis d\'un autre. Et tu tombes dans ses bras.'},
+    {t:'n', x:'Il sent le bois de santal et le cafe. Il sent comme un pere.'},
+  ],
+  next:30
+},
+
+// 30 — EPILOGUE AMOUR
+{
+  type:'scene', act:'FIN', title:'Fin Amour \u2014 Les Flammes et la Lumiere',
+  location:'Six mois plus tard. Le chantier d\'Ivoire Residence est termine. Le soleil se couche sur Abidjan.',
+  blocks:[
+    {t:'n', x:'L\'immeuble se dresse enfin sur le ciel d\'Abidjan. Dix etages de verre et de beton qui brillent dans la lumiere du soir. Sur la facade, une plaque : <strong>Residence Ibrahim & Mathilde</strong>.'},
+    {t:'n', x:'Serge est en prison. Son proces a revele trente ans de corruption. Tantine Yvonne a temoigne. Le tribunal lui a accorde des circonstances attenuantes \u2014 elle aussi etait une victime.'},
+    {t:'n', x:'Ton pere vit a Abidjan maintenant. Il a un petit bureau au rez-de-chaussee de l\'immeuble. Il dessine des plans \u2014 comme Raphael. L\'eleve et le maitre, reunis.'},
+    {t:'a', x:'Raphael te rejoint sur le toit. La ville entiere est a vos pieds.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Ta mere serait fiere.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Ma mere serait terrifiee. Tu sais comment elle etait.'},
+    {t:'a', x:'Vous riez. Et dans ce rire, il y a la douleur, le deuil, la bataille \u2014 et la paix fragile de ceux qui ont traverse le feu ensemble.'},
+    {t:'n', x:'Tu ne sais pas si Raphael et toi, c\'est pour toujours. Tu ne sais pas si ton pere et toi, vous rattraperez vingt-huit ans. Tu ne sais pas si Abidjan te pardonnera d\'avoir secoue ses secrets.'},
+    {t:'n', x:'Mais tu sais une chose : tu n\'es plus seule. Et pour la premiere fois, le feu dans ta poitrine ne brule plus. Il <em>eclaire</em>.'},
+    {t:'s', x:'\u2022 \u2022 \u2022'},
+    {t:'n', x:'<strong>FIN</strong>'},
+  ],
+  ending:'love'
+},
+
+// ===== FIN VERITE =====
+// 31
+{
+  type:'scene', act:'ACTE 5', title:'Seule Contre Tous',
+  location:'Chantier Ivoire Residence. Nuit. Tu es entree seule, avec la cle, une lampe torche et la rage d\'une femme qui n\'a plus rien a perdre.',
+  blocks:[
+    {t:'n', x:'Tu as quitte la voiture de Raphael au bord de la route. Tu as marche deux kilometres dans le noir. Tu n\'as pas pleure. Tu n\'as pas hesite.'},
+    {t:'n', x:'Le sous-sol -2 est froid, humide, inacheve. Raphael avait commence le coffre mais ne l\'avait pas termine. A la place, une trappe dans le sol. En dessous : un sac etanche.'},
+    {t:'n', x:'Les documents sont la. Tous. Les contrats de Serge. Les preuves. L\'adresse de ton pere au Ghana. Et une derniere lettre de ta mere que personne n\'avait trouvee :'},
+    {t:'n', x:'<em>Aline, si tu trouves ceci seule, c\'est que tu es devenue la femme que j\'esperais. Ne fais confiance a personne avec ces documents. Ni a Serge. Ni a Raphael. Ni a Yvonne. Seulement a toi. Tu es une Djane. Tu es aussi une Kouyate. Et les Kouyate ne reculent devant rien.</em>'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Tu souris dans le noir. Ta mere te connaissait mieux que tu ne te connais toi-meme.'},
+  ],
+  next:32
+},
+
+// 32
+{
+  type:'scene', act:'ACTE 5', title:'La Confrontation Finale',
+  location:'Bureau de Serge. Tour Ouattara Holdings. Tu y entres a l\'aube, sans rendez-vous, les documents sous le bras.',
+  blocks:[
+    {t:'d', s:'ALINE', c:'heroine', x:'Bonjour, Serge. Je viens vous offrir deux choix.'},
+    {t:'a', x:'Tu poses le dossier sur son bureau. Il pallit.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Premier choix : vous signez une confession. Vous rendez les parts. Vous quittez Abidjan. La justice sera clemente.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Et le deuxieme ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Tout est deja chez un journaliste. Si je ne l\'appelle pas dans une heure, il publie.'},
+    {t:'n', x:'Serge te regarde. Et pour la premiere fois, tu vois quelque chose que tu n\'avais jamais vu chez cet homme : de la <em>peur</em>.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Tu es exactement comme lui. Ibrahim. Il avait le meme regard quand il m\'a defie. Et j\'ai passe vingt ans a le regretter.'},
+    {t:'a', x:'Il prend un stylo. Sa main tremble. Il signe.'},
+    {t:'n', x:'Tu quittes la tour avec la confession dans ton sac. Abidjan s\'eveille en contrebas. Les klaxons, les vendeurs, la vie.'},
+    {t:'n', x:'Et toi, tu es libre.'},
+  ],
+  next:33
+},
+
+// 33 — EPILOGUE VERITE
+{
+  type:'scene', act:'FIN', title:'Fin Verite \u2014 L\'Incendie Purificateur',
+  location:'Trois mois plus tard. Aeroport Felix Houphouet-Boigny. Terminal departs internationaux.',
+  blocks:[
+    {t:'n', x:'Le scandale a eclate. Serge est sous controle judiciaire. Tantine Yvonne a temoigne \u2014 la culpabilite l\'a finalement liberee. Les parts sont revenues a leur place. Djane Immobilier est a toi. Entierement.'},
+    {t:'n', x:'Raphael t\'a envoyee un long message d\'excuses. Tu ne l\'as pas repondu. Pas par rancoeur \u2014 par honnetete. Tu ne sais pas encore ce que tu ressens pour lui. Et tant que tu ne sais pas, tu refuses de mentir.'},
+    {t:'n', x:'Tu as un billet pour Accra dans la main. Un sac leger. La photo de ton pere dans la poche.'},
+    {t:'a', x:'Adjoua te serre dans ses bras a l\'embarquement.'},
+    {t:'d', s:'ADJOUA', c:'', x:'Tu reviens quand ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Quand j\'aurai retrouve la moitie de moi qui manque.'},
+    {t:'n', x:'L\'avion decolle. Abidjan s\'eloigne sous les nuages \u2014 la lagune, les tours, le chantier. Tout ce que ta mere a bati. Tout ce que tu as sauve.'},
+    {t:'n', x:'Et quelque part a Accra, un homme avec une cicatrice au sourcil gauche attend sans le savoir que sa fille frappe a sa porte.'},
+    {t:'n', x:'Tu ne sais pas ce que tu trouveras. Mais tu sais qui tu es. <em>Aline Djane Kouyate.</em> Et ca, personne ne pourra jamais te l\'enlever.'},
+    {t:'s', x:'\u2022 \u2022 \u2022'},
+    {t:'n', x:'<strong>FIN</strong>'},
+  ],
+  ending:'truth'
+},
+
+// ===== FIN LIBERTE =====
+// 34
+{
+  type:'scene', act:'ACTE 5', title:'Le Piege se Referme',
+  location:'Chantier Ivoire Residence. Sous-sol -2. Nuit. Raphael a passe l\'appel a Serge devant toi. Maintenant, vous attendez.',
+  blocks:[
+    {t:'n', x:'Raphael a joue le jeu parfaitement. Il a dit a Serge que le sous-sol serait accessible cette nuit. Que les documents etaient la. Que tu ne te doutais de rien.'},
+    {t:'n', x:'Si Raphael est un traitre, Serge viendra seul, confiant, et tu le sauras.'},
+    {t:'n', x:'Si Raphael est sincere, Serge viendra quand meme \u2014 et tu l\'attraperas la main dans le sac.'},
+    {t:'a', x:'Minuit. Des pas dans l\'escalier de beton. Une lampe torche. Et Serge Koffi Ouattara apparait, seul, le visage concentre.'},
+    {t:'n', x:'Il ne regarde pas vers Raphael. Il regarde le mur ou devrait se trouver le coffre. Il ne sait pas que tu es cachee dans l\'ombre.'},
+    {t:'a', x:'Tu actives l\'enregistreur de ton telephone.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'(a lui-meme) Vingt ans... Vingt ans et cette femme reussit encore a me hanter depuis sa tombe.'},
+    {t:'n', x:'Il ouvre le coffre avec une cle \u2014 <em>sa</em> propre cle. Il en avait une depuis le debut.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Bonsoir, Serge.'},
+    {t:'a', x:'Il se retourne. Son visage est un poeme de stupeur.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'J\'ai tout enregistre. Et Raphael... Raphael a passe le test.'},
+  ],
+  next:35
+},
+
+// 35
+{
+  type:'scene', act:'ACTE 5', title:'Trois Verites',
+  location:'Le meme sous-sol. Mais maintenant les lumieres sont allumees et les masques sont tombes.',
+  blocks:[
+    {t:'n', x:'Serge s\'assoit sur une caisse de ciment. Il a l\'air vieux, soudain. Fatigue. Defait.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Qu\'est-ce que tu veux, Aline ?'},
+    {t:'d', s:'ALINE', c:'heroine', x:'La verite. Toute la verite. Plus de versions. Plus de mensonges. Pourquoi ma mere est morte.'},
+    {t:'n', x:'Et Serge parle. Pour la premiere fois, sans filtre. Ibrahim, la fuite, la peur, la trahison d\'Yvonne qu\'il a organisee parce que Mathilde allait tout reveler.'},
+    {t:'d', s:'SERGE', c:'antagonist', x:'Je l\'aimais, Aline. A ma facon monstrueuse et egoiste. Mais je l\'aimais. Et l\'idee qu\'elle ait choisi Ibrahim plutot que moi... ca m\'a rendu fou.'},
+    {t:'s', x:'\u00b7 \u00b7 \u00b7'},
+    {t:'n', x:'Tu ne le plains pas. Mais tu comprends. Et comprendre, c\'est deja une forme de liberte.'},
+    {t:'a', x:'Tu te tournes vers Raphael.'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Merci. Pour tout. Mais je dois finir ca seule.'},
+    {t:'d', s:'RAPHAEL', c:'', x:'Aline...'},
+    {t:'d', s:'ALINE', c:'heroine', x:'Tu as tenu la promesse que tu avais faite a mon pere. Maintenant, je te libere de cette promesse. Ce qui suit, c\'est mon choix. Pas le tien.'},
+  ],
+  next:36
+},
+
+// 36 — EPILOGUE LIBERTE
+{
+  type:'scene', act:'FIN', title:'Fin Liberte \u2014 L\'Architecte de Son Destin',
+  location:'Six mois plus tard. Le toit de l\'immeuble Ivoire Residence, acheve. Aline regarde Abidjan seule, au coucher du soleil.',
+  blocks:[
+    {t:'n', x:'Serge a ete juge. La sentence etait lourde mais juste. Tantine Yvonne a temoigne et purge sa peine. Le pardon est un chemin qu\'Aline n\'a pas encore termine de parcourir.'},
+    {t:'n', x:'Raphael est parti au Senegal pour un nouveau projet. Vous vous ecrivez parfois. Des messages courts, doux, sans promesse. Ce n\'est pas une fin \u2014 c\'est une porte laissee ouverte.'},
+    {t:'n', x:'Tu es allee au Ghana. Tu as trouve ton pere. Vous avez parle pendant trois jours. Il a pleure. Tu as pleure. Puis vous avez ri. Et dans ce rire, il y avait vingt-huit ans de rattrapage.'},
+    {t:'n', x:'Mais tu es revenue a Abidjan. Seule. Parce que c\'est <em>ta</em> ville. <em>Ton</em> empire. <em>Ta</em> vie.'},
+    {t:'a', x:'Du haut du toit, tu regardes la lagune Ebrie briller comme de l\'or liquide.'},
+    {t:'n', x:'Tu n\'as choisi ni Raphael ni Serge. Tu n\'as choisi ni la vengeance ni le pardon total. Tu as choisi la seule chose que personne ne t\'avait jamais offerte : <em>toi-meme</em>.'},
+    {t:'n', x:'Djane Immobilier est florissant. Le sous-sol -2 est devenu une fondation \u2014 la <strong>Fondation Ibrahim Kouyate</strong> \u2014 qui aide les jeunes architectes des quartiers populaires.'},
+    {t:'n', x:'Tu es seule sur ce toit. Et pour la premiere fois de ta vie, seule ne veut pas dire <em>abandonnee</em>. Seule veut dire <em>libre</em>.'},
+    {t:'n', x:'Le vent d\'Abidjan souffle dans tes cheveux. Il sent le sel, la terre rouge, le feu et l\'avenir.'},
+    {t:'n', x:'Tu es Aline Djane Kouyate. Fille de Mathilde. Fille d\'Ibrahim. Fille de personne. Fille d\'elle-meme.'},
+    {t:'s', x:'\u2022 \u2022 \u2022'},
+    {t:'n', x:'<strong>FIN</strong>'},
+  ],
+  ending:'freedom'
+}
+];
+
+// === ENGINE ===
+function startGame(){
+  document.getElementById('title-screen').style.display='none';
+  document.getElementById('game-container').style.display='block';
+  showScene(0);
+}
+
+function showScene(i){
+  const sc=S[i]; state.currentScene=i;
+  if(sc.flag) state.flags[sc.flag]=true;
+  if(sc.notif) setTimeout(()=>showNotification(sc.notif),800);
+  if(sc.type==='act-intro') renderActIntro(sc);
+  else if(sc.ending) renderEnding(sc);
+  else renderScene(sc);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderActIntro(sc){
+  document.getElementById('header-act').textContent='ACTE '+sc.act;
+  document.getElementById('scene-content').innerHTML=`
+    <div class="act-intro">
+      <div class="act-number">Acte ${sc.act}</div>
+      <div class="act-name">${sc.actTitle}</div>
+      <div class="title-divider"></div>
+      <div class="act-epigraph">${sc.epigraph}</div>
+      <button class="btn-play" onclick="transition('',${sc.next})" style="font-size:1rem;padding:.8rem 2.5rem">Entrer</button>
+    </div>`;
+}
+
+function renderEnding(sc){
+  const cls = sc.ending==='love'?'love':sc.ending==='truth'?'truth':'freedom';
+  const label = sc.ending==='love'?'FIN AMOUR':sc.ending==='truth'?'FIN VERITE':'FIN LIBERTE';
+  document.getElementById('header-act').textContent='FIN';
+  let bk=buildBlocks(sc.blocks);
+  document.getElementById('scene-content').innerHTML=`
+    <div class="scene-container">
+      <div class="scene-banner">
+        <span class="ending-badge ${cls}">${label}</span>
+        <div class="scene-title">${sc.title}</div>
+        <div class="scene-location">${sc.location}</div>
+      </div>
+      ${bk}
+      <div style="text-align:center;padding:3rem 0">
+        <div class="title-divider"></div>
+        <p style="color:var(--gold);font-family:'Playfair Display',serif;font-size:1.2rem;margin:1.5rem 0">Les Flammes d'Abidjan</p>
+        <p style="color:var(--text-dim);font-style:italic;font-size:.9rem">Merci d'avoir joue, Aline.</p>
+        <button class="btn-play" onclick="location.reload()" style="font-size:.9rem;padding:.7rem 2rem;margin-top:2rem">Rejouer</button>
+      </div>
+    </div>`;
+}
+
+function renderScene(sc){
+  document.getElementById('header-act').textContent=sc.act;
+  let bk=buildBlocks(sc.blocks);
+  let ch='';
+  if(sc.choices){
+    ch=`<div class="choices-container"><div class="choices-label">Que fais-tu, Aline ?</div>
+      ${sc.choices.map(c=>`<button class="choice-btn" onclick="makeChoice('${c.letter}',${c.next})">
+        <span class="choice-letter">${c.letter}.</span><strong>${c.text}</strong><br>
+        <em style="color:var(--cream-soft);font-size:.95rem">\u00ab ${c.dialogue} \u00bb</em>
+        <span class="choice-consequence">${c.consequence}</span>
+      </button>`).join('')}</div>`;
+  } else {
+    ch=`<div style="text-align:center;padding:2rem 0"><button class="continue-btn" onclick="transition('',${sc.next})">Continuer \u2192</button></div>`;
+  }
+  document.getElementById('scene-content').innerHTML=`
+    <div class="scene-container">
+      <div class="scene-banner">
+        <div class="scene-act-label">${sc.act}</div>
+        <div class="scene-title">${sc.title}</div>
+        <div class="scene-location">${sc.location}</div>
+      </div>
+      ${bk}${ch}
+    </div>`;
+}
+
+function buildBlocks(blocks){
+  return blocks.map((b,i)=>{
+    const d=`animation-delay:${i*.12}s`;
+    if(b.t==='n') return `<div class="text-block" style="${d}"><p class="narration">${b.x}</p></div>`;
+    if(b.t==='d') return `<div class="text-block" style="${d}"><div class="dialogue-block ${b.c}"><div class="speaker">${b.s}</div><div class="dialogue-text">\u00ab ${b.x} \u00bb</div></div></div>`;
+    if(b.t==='a') return `<div class="text-block" style="${d}"><p class="action">*${b.x}*</p></div>`;
+    if(b.t==='s') return `<div class="text-block" style="${d}"><p class="silence">${b.x}</p></div>`;
+    return '';
+  }).join('');
+}
+
+function makeChoice(letter,next){
+  state.choices.push({scene:state.currentScene,choice:letter});
+  transition('',next);
+}
+
+function transition(text,next){
+  const o=document.getElementById('transition'),t=document.getElementById('transition-text');
+  t.textContent=text; o.classList.add('active');
+  setTimeout(()=>{showScene(next);setTimeout(()=>o.classList.remove('active'),400)},text?2000:800);
+}
+
+function showNotification(text){
+  const e=document.getElementById('notification');
+  e.textContent=text;e.classList.add('show');
+  setTimeout(()=>e.classList.remove('show'),4000);
+}
+</script>
+</body>
+</html>
